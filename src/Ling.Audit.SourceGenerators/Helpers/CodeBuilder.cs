@@ -9,6 +9,7 @@ namespace Ling.Audit.SourceGenerators.Helpers;
 [DebuggerDisplay("Length: {Length}, {ToString()}")]
 internal sealed class CodeBuilder
 {
+    private const string NewLine = "\r\n";
     private int _indentLevel;
     private bool _newLine;
     private readonly StringBuilder _sb;
@@ -144,7 +145,8 @@ internal sealed class CodeBuilder
     public CodeBuilder AppendLine(string text)
     {
         EnsureIndent();
-        _sb.AppendLine(text);
+        _sb.Append(text);
+        _sb.Append(NewLine);
         _newLine = true;
         return this;
     }
@@ -155,7 +157,7 @@ internal sealed class CodeBuilder
     /// <returns>The same instance for chaining.</returns>
     public CodeBuilder AppendLine()
     {
-        _sb.AppendLine();
+        _sb.Append(NewLine);
         _newLine = true;
         return this;
     }
@@ -233,8 +235,11 @@ internal sealed class CodeBuilder
     public override string ToString()
     {
         CloseAllBrace();
-        return _sb.ToString();
+        return NormalizeLineEndings(_sb.ToString());
     }
+
+    private static string NormalizeLineEndings(string value)
+        => value.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", NewLine);
 
     /// <summary>
     /// Ensures current line has leading indent.
